@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Sprint · Week 9 · AI for Presentations &amp; Persuasion · Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#143865; --blue:#1c4f8f; --gold:#d39f10; --dgold:#8c7535;
+  --sky:#edf2f9; --msky:#e1e8f2; --dsky:#c1cddd; --warm:#efe9d9;
+  --bg:#edf2f9; --card:#f8fafd; --ink:#143865; --ink2:#2f4566; --line:#c1cddd;
+  --field:#ffffff; --ok:#1f6b45; --okbg:#e3f2e9; --bad:#9a3b12; --badbg:#fbeadf;
+  --head:'Montserrat', 'Segoe UI', Arial, sans-serif; --body:'Libre Franklin', 'Segoe UI', Arial, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1f38; --card:#132b4b; --ink:#e9eef6; --ink2:#b9c6d9; --line:#2c4a73; --msky:#1a365c;
+    --field:#0f2442; --ok:#8fd3ad; --okbg:#173d2c; --bad:#f2b08f; --badbg:#47261a; --dgold:#e0be5c; --blue:#8db4ea; color-scheme:dark; }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 96px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3,h4{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#f8fafd;padding-top:env(safe-area-inset-top,0px);box-shadow:0 2px 0 var(--gold)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{font-family:var(--head);font-weight:800;font-size:17px;letter-spacing:.3px;white-space:nowrap}
+.brand small{display:block;font-weight:600;font-size:12px;color:var(--dsky);letter-spacing:.5px}
+.prog{flex:1;min-width:160px;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:10px;background:#0b2546;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+#progtext{font-size:14px;color:#dbe4f1;white-space:nowrap}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:#22497c;color:#f8fafd;white-space:nowrap}
+.topbtns{display:flex;gap:8px}
+.tbtn{background:var(--gold);color:var(--navy);border:0;border-radius:8px;padding:8px 12px;font-family:var(--head);font-weight:700;font-size:13px;cursor:pointer}
+.tbtn.ghost{background:transparent;color:#f8fafd;box-shadow:inset 0 0 0 2px #3b6194}
+
+/* hero */
+.hero{background:var(--navy);color:#f8fafd;padding:28px 0 32px}
+.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:end}
+.hero h1{font-size:clamp(28px,4.4vw,46px);font-weight:800;color:#f8fafd}
+.hero p.lead{color:var(--dsky);font-size:19px;margin:10px 0 0}
+.eyebrow{font-family:var(--head);font-weight:700;color:var(--gold);font-size:14px;letter-spacing:1.5px;margin-bottom:8px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who label{font-size:13px;color:var(--dsky);display:flex;flex-direction:column;gap:4px}
+.who label.full{grid-column:1/-1}
+.who input[type=text]{background:#0f2a4d;border:1px solid #3b6194;color:#f8fafd;border-radius:8px;padding:9px 11px}
+.who input::placeholder{color:#8fa6c6}
+/* the five-part strip */
+.strip{display:flex;gap:6px;margin-top:20px}
+.strip span{flex:1;text-align:center;font-family:var(--head);font-weight:700;font-size:12px;padding:8px 4px;border-radius:8px;background:#22497c;color:#c1cddd;transition:background .3s,color .3s}
+.strip span.on{background:var(--gold);color:var(--navy)}
+.strip-cap{font-size:13px;color:var(--dsky);margin-top:6px}
+
+/* layout */
+.layout{display:grid;grid-template-columns:220px 1fr;gap:28px;padding-top:26px}
+nav#nav{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:4px}
+nav#nav a{display:flex;gap:8px;align-items:baseline;text-decoration:none;color:var(--ink2);padding:7px 10px;border-radius:8px;font-size:14px;line-height:1.3}
+nav#nav a b{font-family:var(--head);color:var(--dgold);min-width:16px}
+nav#nav a:hover{background:var(--msky)}
+nav#nav a.done{color:var(--ink)}
+nav#nav a.done::after{content:"✓";margin-left:auto;color:var(--ok);font-weight:700}
+main{min-width:0;display:flex;flex-direction:column;gap:30px;padding-bottom:60px}
+.note{font-size:14px;color:var(--ink2);background:var(--card);border-left:4px solid var(--dgold);padding:10px 14px;border-radius:8px}
+
+/* activity */
+section.act{background:var(--card);border-radius:18px;padding:26px 26px 28px;border:1px solid var(--line)}
+.acthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.pill{font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:1.5px;padding:4px 12px;border-radius:99px}
+.pill.engage{background:var(--gold);color:#143865}
+.pill.study{background:#1c4f8f;color:#f8fafd}
+.pill.activate{background:#143865;color:#f8fafd;box-shadow:inset 0 0 0 2px var(--gold)}
+.mins{font-family:var(--head);font-weight:600;font-size:13px;color:var(--ink2)}
+.badge{margin-left:auto;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--msky);color:var(--ink2)}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+section.act > h2{font-size:clamp(22px,2.6vw,28px);margin:4px 0 16px}
+.brief{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;background:var(--bg);border-radius:14px;padding:16px 18px;margin-bottom:20px}
+.brief .goal{grid-column:1/-1;font-weight:600;font-size:18px}
+.brief .k{font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:1.2px;color:var(--dgold);display:block;margin-bottom:2px}
+.brief ol{margin:0;padding-left:22px}
+.brief ol li{margin:2px 0}
+.brief .talk .k{color:var(--blue)}
+.task{margin-top:20px}
+.task > h3{font-size:17px;margin-bottom:8px;display:flex;gap:8px;align-items:baseline}
+.task > h3 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#143865;font-size:14px;flex:none}
+.hint{font-size:14px;color:var(--ink2);margin:0 0 8px}
+textarea,input[type=text],input[type=number],select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:88px;resize:vertical}
+input[type=number]{width:110px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;color:var(--ink2)}
+.btn{background:var(--navy);color:#f8fafd;border:0;border-radius:10px;padding:10px 16px;font-family:var(--head);font-weight:700;font-size:14px;cursor:pointer}
+.btn.gold{background:var(--gold);color:#143865}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+@media (prefers-color-scheme: dark){ .btn{background:#2a5797} }
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{font-size:15px;margin-top:8px;padding:8px 12px;border-radius:8px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.quote{background:var(--bg);border-radius:12px;padding:14px 16px;margin:8px 0;font-size:16px}
+details.txt{background:var(--bg);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.txt summary{cursor:pointer;font-weight:700;font-family:var(--head);font-size:15px}
+.starter{font-size:14px;color:var(--ink2);font-style:italic;margin:6px 0 0}
+.fiction{font-size:13px;color:var(--ink2)}
+
+/* spinner */
+.spin{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.spin .slot{background:var(--navy);color:#f8fafd;border-radius:14px;padding:16px 18px;min-height:86px}
+.spin .slot small{display:block;font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:1.2px;color:var(--gold);margin-bottom:4px}
+.spin .slot b{font-size:19px;font-weight:600}
+.frame{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.frame span{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:10px;background:var(--navy);color:#f8fafd;border-radius:12px;padding:8px 10px 8px 16px}
+.timer .tt{font-family:var(--head);font-weight:800;font-size:24px;min-width:72px;font-variant-numeric:tabular-nums}
+.timer.end .tt{color:var(--gold)}
+.timer button{background:#2a5797;color:#f8fafd;border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;cursor:pointer}
+
+/* matching */
+.match{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+.match .w{font-family:var(--head);font-weight:700}
+.match select.ok{border-color:var(--ok);background:var(--okbg)}
+.match select.bad{border-color:var(--bad);background:var(--badbg)}
+.wordchip{font-size:13px;font-weight:600;margin-top:6px;color:var(--ink2)}
+.wordchip.ok{color:var(--ok)}
+
+/* cards a3 */
+.pcard{display:grid;grid-template-columns:34px 1fr 200px;gap:12px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0}
+.pcard .L{font-family:var(--head);font-weight:800;color:var(--dgold);font-size:20px;text-align:center}
+.pcard select.ok{border-color:var(--ok);background:var(--okbg)}
+.pcard select.bad{border-color:var(--bad);background:var(--badbg)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.checks label{display:flex;gap:8px;align-items:flex-start;font-size:15px;padding:6px 8px;border-radius:8px}
+.checks label.ok{background:var(--okbg)} .checks label.bad{background:var(--badbg)}
+.checks input{margin-top:4px;accent-color:var(--navy)}
+
+/* phrase bank */
+.bank{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bank div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}
+.bank h4{font-size:14px;color:var(--blue);margin-bottom:4px}
+.bank p{margin:3px 0}
+.drawn{background:var(--navy);color:#f8fafd;border-radius:14px;padding:16px 18px;margin-top:10px;display:none}
+.drawn.show{display:block}
+.drawn h4{color:var(--gold);font-size:22px;margin-bottom:4px}
+
+/* a5 */
+.map{width:100%;border-collapse:collapse;font-size:15px}
+.map th{font-family:var(--head);font-size:12px;letter-spacing:1px;text-align:left;color:var(--dgold);padding:6px 8px}
+.map td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.map td input{min-width:120px}
+.scroll{overflow-x:auto}
+.prompt{background:var(--navy);color:#e9eef6;border-radius:12px;padding:14px 16px;font-size:15px;white-space:pre-wrap;margin:8px 0}
+.meter{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.meter b{font-family:var(--head)}
+.lenok{color:var(--ok);font-weight:600} .lenbad{color:var(--bad);font-weight:600}
+
+/* a6 */
+details.pc{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:var(--bg)}
+details.pc summary{cursor:pointer;padding:12px 16px;font-family:var(--head);font-weight:700;display:flex;gap:10px;align-items:center}
+details.pc summary .sc{margin-left:auto;font-size:13px;font-family:var(--body);font-weight:600;color:var(--ink2)}
+details.pc summary .sc.ok{color:var(--ok)}
+details.pc .in{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.rate{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.rate .lab{font-size:15px}
+.seg{display:inline-flex;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{border:0;background:var(--field);padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--navy);color:#f8fafd}
+@media (prefers-color-scheme: dark){ .seg button[aria-pressed=true]{background:var(--gold);color:#143865} }
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qa div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+.qa b{display:block;font-family:var(--head);font-size:12px;letter-spacing:1px;color:var(--blue)}
+
+/* a7 */
+.coins{display:flex;flex-direction:column;gap:8px}
+.coin{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:10px;padding:8px 12px}
+.coin span{flex:1}
+.total{font-family:var(--head);font-weight:800;font-size:18px;margin-top:8px}
+
+/* idea cards */
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.idea{background:var(--bg);border:2px solid transparent;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.idea h3{font-size:17px;color:var(--blue)}
+.idea p{margin:0}
+.idea .num{font-weight:700;color:var(--dgold)}
+.idea .k{font-family:var(--head);font-weight:700;font-size:11px;letter-spacing:1px;color:var(--ink2)}
+.idea button{margin-top:auto;align-self:flex-start}
+.idea.sel{border-color:var(--gold);background:var(--card)}
+.idea.sel button{background:var(--gold);color:#143865}
+@media (max-width:900px){.ideas{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.ideas{grid-template-columns:1fr}}
+.foot{border-top:1px solid var(--line);margin-top:20px;padding:20px 0 40px;font-size:14px;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:var(--navy);color:#f8fafd;padding:10px 18px;border-radius:10px;box-shadow:0 0 0 2px var(--gold);opacity:0;transition:opacity .3s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav#nav{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  nav#nav a{white-space:nowrap;background:var(--card);border:1px solid var(--line)}
+  .hero .wrap{grid-template-columns:1fr}
+  .bank{grid-template-columns:1fr 1fr}
+  .qa{grid-template-columns:1fr 1fr}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  .brief,.grid2,.grid3,.spin,.checks{grid-template-columns:1fr}
+  .frame{grid-template-columns:1fr 1fr}
+  .pcard{grid-template-columns:28px 1fr}
+  .pcard select{grid-column:1/-1}
+  .match{grid-template-columns:1fr}
+  .match .w{margin-top:6px}
+  section.act{padding:20px 16px}
+  .topbtns .ghost{display:none}
+  html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 108px)}
+  .top .wrap{gap:6px 10px;min-height:0}
+  .brand{order:1;font-size:15px} .brand small{display:none}
+  .topbtns{order:2;margin-left:auto} .tbtn{padding:7px 10px}
+  .prog{order:3;min-width:0;flex:1 1 60%} .chip{order:4}
+  .rate{grid-template-columns:1fr}
+  .bank{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">AI Sprint · Week 9<small>Approach International Student Center</small></div>
+    <div class="prog" aria-label="Progress"><div class="bar"><i id="progfill"></i></div><span id="progtext">0 of 8 done</span></div>
+    <span class="chip" id="vocabchip" title="Week 9 words you have used in your answers">Words used: 0/10</span>
+    <div class="topbtns">
+      <button class="tbtn" id="exp" type="button">Export my work</button>
+      <button class="tbtn ghost" id="cpy" type="button">Copy my answers</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Week 9 · AI for Presentations &amp; Persuasion</div>
+      <h1>Hook them. Guide them. Ask for a yes.</h1>
+      <p class="lead">Today your team chooses one AI idea and pitches it in 5 minutes. Session 1: get ready. Session 2: pitch day.</p>
+      <div class="strip" id="strip" aria-label="Your pitch, five parts">
+        <span data-p="0">Hook</span><span data-p="1">Problem</span><span data-p="2">Solution</span><span data-p="3">Evidence</span><span data-p="4">Call to action</span>
+      </div>
+      <div class="strip-cap">These light up as your team writes who speaks each part (Activity 5).</div>
+    </div>
+    <div class="who">
+      <label>Your name<input type="text" data-k="name" data-label="Name" autocomplete="name" placeholder="First and last name"></label>
+      <label>Team name<input type="text" data-k="team" data-label="Team" placeholder="e.g. Team Falcon"></label>
+      <label class="full">Your team’s idea<span id="ideaname" style="background:#0f2a4d;border:1px solid #3b6194;color:#f8fafd;border-radius:8px;padding:9px 11px;font-size:16px">Not chosen yet: see “Choose your idea card” below</span></label>
+    </div>
+  </div>
+</div>
+
+<div class="wrap layout">
+<nav id="nav" aria-label="Activities">
+  <a href="#ideas"><b>★</b>Idea cards</a>
+  <a href="#a1"><b>1</b>One-Minute Pitch</a>
+  <a href="#a2"><b>2</b>Pitch Words</a>
+  <a href="#a3"><b>3</b>Pitch A or Pitch B?</a>
+  <a href="#a4"><b>4</b>Signpost Relay</a>
+  <a href="#a5"><b>5</b>AI Pitch Coach</a>
+  <a href="#a6"><b>6</b>Pitch Day</a>
+  <a href="#a7"><b>7</b>Investor Vote</a>
+  <a href="#a8"><b>8</b>Final Project &amp; Exit</a>
+  <a href="#hw" class="hwlink"><b>★</b>Homework</a>
+</nav>
+
+<main>
+<p class="note">Your work saves automatically in this browser on this device. At the end, press <b>Export my work</b>. Lumen Office Supplies, Mina Park, the model pitches, the idea cards, the products in Activity 1 and “Lumen coins” are <b>fictional</b>, made for this class. Do not cite them.</p>
+
+<p class="note"><b>Learning objectives.</b> Today you will: spot the five parts of a persuasive pitch · use AI to outline your slides and check every number · rehearse with AI feedback and decide what to keep · pitch for 5 minutes and answer questions · give peer feedback and choose your final project task.</p>
+
+<section class="ideabox" id="ideas" style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px">
+  <div class="acthead"><span class="pill engage">START</span><span class="mins">7 min · with your team</span></div>
+  <h2 style="font-size:clamp(22px,2.6vw,28px);margin:4px 0 6px">Choose your idea card</h2>
+  <p class="hint">Read the six cards with your team and choose one. This is the idea you pitch today. You can add your own details, but use the card’s numbers. All cards are fictional.</p>
+  <div class="ideas" id="ideacards"></div>
+</section>
+
+<!-- ============ A1 ============ -->
+<section class="act" id="a1" data-label="Activity 1 — One-Minute Pitch">
+  <div class="acthead"><span class="pill engage">ENGAGE</span><span class="mins">15 min</span><span class="badge" id="b1">Not started</span></div>
+  <h2>Activity 1 — One-Minute Pitch</h2>
+  <div class="brief">
+    <div class="goal"><span class="k">GOAL</span>Sell a silly product in 60 seconds.</div>
+    <div><span class="k">STEPS</span><ol><li>Spin for a product and an audience.</li><li>Prepare for 1 minute, then pitch for 60 seconds.</li><li>Vote for your team’s most persuasive pitch.</li></ol></div>
+    <div><span class="k">DONE WHEN</span>Everyone has pitched and your team has a winner.<div class="talk" style="margin-top:10px"><span class="k">TALK</span>What made the winning pitch work?</div></div>
+  </div>
+  <div class="task"><h3><span class="n">1</span>Spin</h3>
+    <div class="row"><button class="btn gold" id="spinbtn" type="button">Spin</button><span class="hint" style="margin:0">Don’t like it? Spin once more.</span></div>
+    <div class="spin"><div class="slot"><small>YOUR PRODUCT</small><b id="prod">—</b></div><div class="slot"><small>YOUR AUDIENCE</small><b id="aud">—</b></div></div>
+    <input type="hidden" data-k="a1_prod" data-label="My product"><input type="hidden" data-k="a1_aud" data-label="My audience">
+  </div>
+  <div class="task"><h3><span class="n">2</span>Prepare and pitch</h3>
+    <p class="hint">Need help? Use this frame:</p>
+    <div class="frame"><span>Have you ever…?</span><span>This is…</span><span>It helps you…</span><span>Buy it today because…</span></div>
+    <textarea data-k="a1_notes" data-label="My pitch notes" placeholder="Short notes only. You speak, you don’t read."></textarea>
+    <div class="row" style="margin-top:10px"><div class="timer" data-sec="60"><span class="tt">1:00</span><button type="button">Start</button><button type="button">Reset</button></div></div>
+  </div>
+  <div class="task"><h3><span class="n">3</span>Vote and talk</h3>
+    <div class="grid2">
+      <label class="f">Our team’s winner (name and product)<input type="text" data-k="a1_win" data-label="Team winner"></label>
+      <label class="f">What made the winning pitch work?<input type="text" data-k="a1_why" data-label="Why it worked" placeholder="It worked because…"></label>
+    </div>
+    <p class="starter">Starters: “It had a strong hook…” · “It talked about a real problem…” · “It asked us to…”</p>
+  </div>
+</section>
+
+<!-- ============ A2 ============ -->
+<section class="act" id="a2" data-label="Activity 2 — Pitch Words">
+  <div class="acthead"><span class="pill study">STUDY</span><span class="mins">12 min</span><span class="badge" id="b2">Not started</span></div>
+  <h2>Activity 2 — Pitch Words</h2>
+  <div class="brief">
+    <div class="goal"><span class="k">GOAL</span>Learn 10 words for persuading people.</div>
+    <div><span class="k">STEPS</span><ol><li>Match each word to its meaning.</li><li>Say one sentence about your pitch with two words.</li><li>Your partner checks it and says one back.</li></ol></div>
+    <div><span class="k">DONE WHEN</span>10/10 matched and two sentences each.</div>
+  </div>
+  <div class="task"><h3><span class="n">1</span>Match</h3>
+    <div class="match" id="matchbox"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="a2check" type="button">Check</button><span id="a2score" class="mins" aria-live="polite"></span></div>
+  </div>
+  <div class="task"><h3><span class="n">2</span>Two-word challenge</h3>
+    <p class="hint">Talk with your partner first. Then write your best sentence about <b>your own</b> pitch. Pairs to try: hook + credible · key message + concise · objection + rehearse · call to action + persuasive.</p>
+    <textarea data-k="a2_sent" data-label="Two-word sentence" placeholder="Our key message is concise: …"></textarea>
+    <div class="wordchip" id="a2chips"></div>
+  </div>
+</section>
+
+<!-- ============ A3 ============ -->
+<section class="act" id="a3" data-label="Activity 3 — Pitch A or Pitch B?">
+  <div class="acthead"><span class="pill study">STUDY</span><span class="mins">18 min</span><span class="badge" id="b3">Not started</span></div>
+  <h2>Activity 3 — Pitch A or Pitch B?</h2>
+  <div class="brief">
+    <div class="goal"><span class="k">GOAL</span>Find what makes a pitch persuasive.</div>
+    <div><span class="k">STEPS</span><ol><li>Listen to Pitch A and Pitch B.</li><li>Label the five parts of Pitch B and tick the signposts.</li><li>Talk with your team.</li></ol></div>
+    <div><span class="k">DONE WHEN</span>Five parts labelled and signposts ticked.<div class="talk" style="margin-top:10px"><span class="k">TALK</span>Which pitch would your manager say yes to? Why?</div></div>
+  </div>
+  <p class="fiction">Fictional team at Lumen Office Supplies. Can’t hear well? Read the texts here.</p>
+  <details class="txt"><summary>Read Pitch A</summary><p id="pitchA"></p></details>
+  <details class="txt"><summary>Read Pitch B (in the order you heard it)</summary><div id="pitchB"></div></details>
+  <div class="task"><h3><span class="n">1</span>Label the parts of Pitch B</h3>
+    <p class="hint">The cards are mixed up. Choose the part for each card.</p>
+    <div id="a3cards"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="a3check" type="button">Check parts</button></div>
+    <div class="fb" id="a3fb" aria-live="polite"></div>
+  </div>
+  <div class="task"><h3><span class="n">2</span>Which signposts did you hear in Pitch B?</h3>
+    <div class="checks" id="a3sign"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="a3scheck" type="button">Check signposts</button></div>
+    <div class="fb" id="a3sfb" aria-live="polite"></div>
+  </div>
+  <div class="task"><h3><span class="n">3</span>Talk with your team</h3>
+    <textarea data-k="a3_talk" data-label="Which pitch gets a yes, and why" placeholder="Our manager would say yes to Pitch … because… Pitch A’s problems are…"></textarea>
+    <label class="f" style="margin-top:10px">B2+ challenge (optional): rewrite one sentence of Pitch A so it is credible<input type="text" data-k="a3_rewrite" data-label="Credible rewrite"></label>
+  </div>
+</section>
+
+<!-- ============ A4 ============ -->
+<section class="act" id="a4" data-label="Activity 4 — Signpost Relay">
+  <div class="acthead"><span class="pill study">STUDY</span><span class="mins">10 min</span><span class="badge" id="b4">Not started</span></div>
+  <h2>Activity 4 — Signpost Relay</h2>
+  <div class="brief">
+    <div class="goal"><span class="k">GOAL</span>Guide your listeners with signposts.</div>
+    <div><span class="k">STEPS</span><ol><li>Draw a card and say one sentence about your idea.</li><li>Hand over: “Now I’ll hand over to…”</li><li>Choose 3 phrases for your own part.</li></ol></div>
+    <div><span class="k">DONE WHEN</span>Each person has 3 phrases for their part.<div class="talk" style="margin-top:10px"><span class="k">TALK</span>Which phrase sounds most natural to you?</div></div>
+  </div>
+  <div class="bank" id="bank"></div>
+  <p class="quote"><b>Handover:</b> “Now I’ll hand over to [name], who will show you…”</p>
+  <div class="task"><h3><span class="n">1</span>Draw a card</h3>
+    <button class="btn gold" id="drawbtn" type="button">Draw a card</button>
+    <div class="drawn" id="drawn" aria-live="polite"></div>
+  </div>
+  <div class="task"><h3><span class="n">2</span>My 3 phrases</h3>
+    <p class="hint">Pick from the bank or write your own. Try: one to start or take over, one for evidence, one to hand over or conclude.</p>
+    <datalist id="phraselist"></datalist>
+    <div class="grid3">
+      <label class="f">Phrase 1<input type="text" list="phraselist" data-k="a4_p1" data-label="My phrase 1"></label>
+      <label class="f">Phrase 2<input type="text" list="phraselist" data-k="a4_p2" data-label="My phrase 2"></label>
+      <label class="f">Phrase 3<input type="text" list="phraselist" data-k="a4_p3" data-label="My phrase 3"></label>
+    </div>
+    <label class="f" style="margin-top:10px">Talk: which phrase sounds most natural to you?<input type="text" data-k="a4_talk" data-label="Most natural phrase" placeholder="For me, … sounds natural because…"></label>
+  </div>
+</section>
+
+<!-- ============ A5 ============ -->
+<section class="act" id="a5" data-label="Activity 5 — AI Pitch Coach (AI Sprint)">
+  <div class="acthead"><span class="pill activate">ACTIVATE</span><span class="mins">40 min · AI Sprint</span><span class="badge" id="b5">Not started</span></div>
+  <h2>Activity 5 — AI Pitch Coach (AI Sprint)</h2>
+  <div class="brief">
+    <div class="goal"><span class="k">GOAL</span>Get your slides and your part ready with AI.</div>
+    <div><span class="k">STEPS</span><ol><li>Slides: AI outlines; your team edits and checks numbers.</li><li>Coach: AI gives feedback on your part; you decide.</li><li>Rehearse once with the timer; each person gives one tip.</li></ol></div>
+    <div><span class="k">DONE WHEN</span>You have a slide outline and one timed rehearsal.<div class="talk" style="margin-top:10px"><span class="k">TALK</span>Which AI suggestion did you reject, and why?</div></div>
+  </div>
+  <div class="task"><h3><span class="n">0</span>Your pitch map: who speaks?</h3>
+    <div class="scroll"><table class="map"><thead><tr><th>Part</th><th>Time</th><th>What you show</th><th>Speaker</th></tr></thead><tbody id="maprows"></tbody></table></div>
+    <p class="hint" style="margin-top:6px">Everyone speaks. A team of 3 joins two parts.</p>
+  </div>
+  <div class="task"><h3><span class="n">1</span>Slides: AI outlines, you edit <span class="mins">12 min</span></h3>
+    <p class="hint">Reporter: copy the prompt and run it in your AI. Your idea card is already in it.</p>
+    <div class="prompt" id="outlineprompt"></div>
+    <button class="btn line" type="button" data-copy="outlineprompt">Copy prompt</button>
+    <label class="f" style="margin-top:12px">Our slide outline (after we edited it)<textarea data-k="a5_outline" data-label="Slide outline" placeholder="1. … 2. … 3. …" style="min-height:120px"></textarea></label>
+    <div class="checks" style="margin-top:8px">
+      <label><input type="checkbox" data-k="a5_c1" data-label="Check: 6 slides or fewer">6 slides or fewer</label>
+      <label><input type="checkbox" data-k="a5_c2" data-label="Check: one idea per slide">One idea per slide</label>
+      <label><input type="checkbox" data-k="a5_c3" data-label="Check: numbers match idea card">Every number matches our idea card</label>
+      <label><input type="checkbox" data-k="a5_c4" data-label="Check: no private data">No names or private data</label>
+      <label><input type="checkbox" data-k="a5_c5" data-label="Check: AI-use statement">Last slide: our AI-use statement</label>
+    </div>
+  </div>
+  <div class="task"><h3><span class="n">2</span>Coach: AI suggests, you decide <span class="mins">12 min</span></h3>
+    <div class="grid2">
+      <label class="f">My part<select data-k="a5_part" data-label="My part" id="a5part"><option value="">Choose…</option></select></label>
+      <div class="meter" id="meter" aria-live="polite"></div>
+    </div>
+    <label class="f" style="margin-top:10px">My part (notes or full sentences)<textarea data-k="a5_script" data-label="My script" id="a5script" style="min-height:140px" placeholder="Use your 3 phrases from Activity 4."></textarea></label>
+    <p class="hint">About 130 words = 1 minute. Too long? Cut words; don’t speak faster.</p>
+    <div class="prompt" id="coachprompt"></div>
+    <button class="btn line" type="button" data-copy="coachprompt">Copy coach prompt</button>
+    <label class="f" style="margin-top:12px">AI’s 3 suggestions (paste or summarise)<textarea data-k="a5_ai" data-label="AI suggestions"></textarea></label>
+    <div class="grid2" style="margin-top:10px">
+      <label class="f">One suggestion I kept, and why<input type="text" data-k="a5_keep" data-label="Kept" placeholder="I kept … because…"></label>
+      <label class="f">One suggestion I rejected, and why<input type="text" data-k="a5_reject" data-label="Rejected" placeholder="I rejected … because…"></label>
+    </div>
+    <details class="txt" style="margin-top:12px"><summary>B2+ challenge: a sceptical manager</summary>
+      <div class="prompt" id="skeptic">You are a sceptical manager. Our team wants you to approve this idea: [ONE-SENTENCE SUMMARY OF OUR IDEA]. List 3 objections you would raise. Be polite but direct. Do not answer them.</div>
+      <button class="btn line" type="button" data-copy="skeptic">Copy prompt</button>
+      <label class="f" style="margin-top:10px">One objection and our answer<input type="text" data-k="a5_obj" data-label="Objection and answer"></label>
+    </details>
+  </div>
+  <div class="task"><h3><span class="n">3</span>Rehearse once <span class="mins">10 min</span></h3>
+    <div class="row"><div class="timer" data-sec="300"><span class="tt">5:00</span><button type="button">Start</button><button type="button">Reset</button></div></div>
+    <label class="f" style="margin-top:12px">The tip I got from my team<input type="text" data-k="a5_tip" data-label="Tip from my team" placeholder="Next time, try…"></label>
+  </div>
+</section>
+
+<!-- ============ A6 ============ -->
+<section class="act" id="a6" data-label="Activity 6 — Pitch Day">
+  <div class="acthead"><span class="pill activate">ACTIVATE</span><span class="mins">70 min</span><span class="badge" id="b6">Not started</span></div>
+  <h2>Activity 6 — Pitch Day</h2>
+  <div class="brief">
+    <div class="goal"><span class="k">GOAL</span>Pitch your idea and help other teams improve.</div>
+    <div><span class="k">STEPS</span><ol><li>Pitch: 5 minutes, then 3 minutes of Q&amp;A.</li><li>Watching? Fill one pitch card for every other team.</li><li>Question team? Ask the first question.</li></ol></div>
+    <div><span class="k">DONE WHEN</span>Every team has pitched and you have a card for each.<div class="talk" style="margin-top:10px"><span class="k">TALK</span>After your pitch: what went well, and what would you change?</div></div>
+  </div>
+  <div class="qa">
+    <div><b>THANK</b>“That’s a great question.”</div>
+    <div><b>CHECK</b>“Let me check I understand: are you asking…?”</div>
+    <div><b>BE HONEST</b>“We haven’t tested that yet, but…”</div>
+    <div><b>PROMISE</b>“I’m not sure. We’ll check and come back to you.”</div>
+  </div>
+  <div class="task"><h3><span class="n">1</span>Pitch cards</h3>
+    <p class="hint">Great = 2 · Good = 1 · Not yet = 0. Be kind and specific. Open a card for each team you watch.</p>
+    <div id="cards"></div>
+  </div>
+  <div class="task"><h3><span class="n">2</span>Our pitch: team reflection</h3>
+    <div class="grid2">
+      <label class="f">What went well?<input type="text" data-k="a6_well" data-label="What went well"></label>
+      <label class="f">What would we change?<input type="text" data-k="a6_change" data-label="What we would change"></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ A7 ============ -->
+<section class="act" id="a7" data-label="Activity 7 — Investor Vote">
+  <div class="acthead"><span class="pill activate">ACTIVATE</span><span class="mins">12 min</span><span class="badge" id="b7">Not started</span></div>
+  <h2>Activity 7 — Investor Vote</h2>
+  <div class="brief">
+    <div class="goal"><span class="k">GOAL</span>Invest in the most persuasive idea.</div>
+    <div><span class="k">STEPS</span><ol><li>Split 100 Lumen coins across the other teams.</li><li>Post your top team in the chat or raise your hand.</li><li>Agree on 3 things to copy in your final presentation.</li></ol></div>
+    <div><span class="k">DONE WHEN</span>Your coins total 100 and your team has 3 things to copy.<div class="talk" style="margin-top:10px"><span class="k">TALK</span>What did the best pitches do that we can copy?</div></div>
+  </div>
+  <p class="fiction">Lumen coins are fictional. This vote is for fun and feedback; it is not your grade.</p>
+  <div class="task"><h3><span class="n">1</span>Invest 100 coins</h3>
+    <div class="coins" id="coins"></div>
+    <div class="total" id="cointotal" aria-live="polite"></div>
+    <label class="f" style="margin-top:10px">Why did you invest the most in that team?<input type="text" data-k="a7_why" data-label="Biggest investment reason"></label>
+  </div>
+  <div class="task"><h3><span class="n">2</span>3 things to copy in our final presentation</h3>
+    <div class="grid3">
+      <input type="text" data-k="a7_copy1" data-label="To copy 1" aria-label="Thing to copy 1">
+      <input type="text" data-k="a7_copy2" data-label="To copy 2" aria-label="Thing to copy 2">
+      <input type="text" data-k="a7_copy3" data-label="To copy 3" aria-label="Thing to copy 3">
+    </div>
+  </div>
+</section>
+
+<!-- ============ A8 ============ -->
+<section class="act" id="a8" data-label="Activity 8 — Final Project Launch &amp; Exit Ticket">
+  <div class="acthead"><span class="pill activate">ACTIVATE</span><span class="mins">13 min</span><span class="badge" id="b8">Not started</span></div>
+  <h2>Activity 8 — Final Project Launch &amp; Exit Ticket</h2>
+  <div class="brief">
+    <div class="goal"><span class="k">GOAL</span>Choose a real task for your final project.</div>
+    <div><span class="k">STEPS</span><ol><li>Write 3 real tasks from your work or study.</li><li>Choose one and do the size check with a partner.</li><li>Complete the exit ticket alone.</li></ol></div>
+    <div><span class="k">DONE WHEN</span>You have one task and a finished exit ticket.<div class="talk" style="margin-top:10px"><span class="k">TALK</span>Is your task real, the right size, and checkable?</div></div>
+  </div>
+  <p class="note"><b>Final project (Week 11, 40%).</b> Choose a real task from your work or studies, design an AI-assisted solution, and show how you checked it. You will submit a Prompt Portfolio (at least 8 prompts with revisions), a final product (document, slide deck or data report), a one-page Verification &amp; Responsible-Use Report, and give a 5-minute presentation with 2 minutes of Q&amp;A.</p>
+  <div class="task"><h3><span class="n">1</span>Three real tasks</h3>
+    <div class="grid3">
+      <label class="f"><span><input type="radio" name="a8pick" data-k="a8_pick" value="1"> Idea 1</span><input type="text" data-k="a8_i1" data-label="Idea 1"></label>
+      <label class="f"><span><input type="radio" name="a8pick" data-k="a8_pick" value="2"> Idea 2</span><input type="text" data-k="a8_i2" data-label="Idea 2"></label>
+      <label class="f"><span><input type="radio" name="a8pick" data-k="a8_pick" value="3"> Idea 3</span><input type="text" data-k="a8_i3" data-label="Idea 3"></label>
+    </div>
+    <p class="hint" style="margin-top:6px">Tick the circle next to the idea you choose. Good: “a weekly study plan for my IELTS exam”. Too big: “fix my company’s marketing”.</p>
+  </div>
+  <div class="task"><h3><span class="n">2</span>Size check with a partner</h3>
+    <div class="checks">
+      <label><input type="checkbox" data-k="a8_k1" data-label="Size check: real">It is a real task from my work or study.</label>
+      <label><input type="checkbox" data-k="a8_k2" data-label="Size check: 2 weeks">I can finish it in about 2 weeks.</label>
+      <label><input type="checkbox" data-k="a8_k3" data-label="Size check: checkable">I can check (verify) the AI output.</label>
+      <label><input type="checkbox" data-k="a8_k4" data-label="Size check: no private data">It needs no private or confidential data.</label>
+    </div>
+  </div>
+  <div class="task"><h3><span class="n">3</span>Exit ticket (alone)</h3>
+    <label class="f">1. One signpost you used or heard today, and when.<input type="text" data-k="e1" data-label="Exit 1: signpost"></label>
+    <label class="f" style="margin-top:10px">2. One sentence about your pitch with two Week 9 words.<input type="text" data-k="e2" data-label="Exit 2: two-word sentence"></label>
+    <div class="wordchip" id="e2chips"></div>
+    <div class="grid2" style="margin-top:10px">
+      <label class="f">3. Your final project idea in one sentence.<input type="text" data-k="e3" data-label="Exit 3: project idea"></label>
+      <label class="f">How confident are you? (1–5)<select data-k="e3c" data-label="Exit 3: confidence"><option value="">Choose…</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+    </div>
+    <p class="hint" style="margin-top:10px">Then press <b>Export my work</b> (top of the page) and send it where your teacher says.</p>
+  </div>
+</section>
+
+<!-- ============ HW ============ -->
+<section class="act" id="hw" data-label="Homework — Final Project Proposal">
+  <div class="acthead"><span class="pill activate">HOMEWORK</span><span class="mins">Due Week 10, start of class · required, ungraded</span><span class="badge" id="bhw">Not started</span></div>
+  <h2>Homework — Final Project Proposal</h2>
+  <p class="hint">Six short answers. Your teacher gives feedback in the Week 10 workshop. No private data: describe the task, not real people.</p>
+  <div class="grid2">
+    <label class="f">1. My real task, and how often I do it<textarea data-k="hw1" data-label="Proposal 1: task"></textarea></label>
+    <label class="f">2. Who it is for, and why it matters<textarea data-k="hw2" data-label="Proposal 2: audience and purpose"></textarea></label>
+    <label class="f">3. My final product<select data-k="hw3" data-label="Proposal 3: product"><option value="">Choose…</option><option>Document</option><option>Slide deck</option><option>Data report</option></select></label>
+    <label class="f">4. Three prompt ideas I will try first<textarea data-k="hw4" data-label="Proposal 4: prompt ideas"></textarea></label>
+    <label class="f">5. How I will verify the AI output<textarea data-k="hw5" data-label="Proposal 5: verification"></textarea></label>
+    <label class="f">6. One privacy, bias or copyright risk, and my plan<textarea data-k="hw6" data-label="Proposal 6: responsible use"></textarea></label>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn gold" id="expprop" type="button">Export proposal</button><button class="btn line" id="cpyprop" type="button">Copy proposal</button></div>
+</section>
+
+<div class="foot">
+  AI Sprint · Applied AI for Business &amp; Academic Skills · Approach International Student Center · Fall 2026.<br>
+  All companies, people, pitches and products in this workspace are fictional. Your answers stay in this browser until you export them.
+  <div class="row" style="margin-top:12px"><button class="btn line" id="rst" type="button">Clear all my answers</button></div>
+</div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const KEY = 'aisprint-w9-workspace';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+const DATA = {
+  products: ['a stapler that never jams', 'a pen that writes in three languages', 'a backpack with a built-in charger', 'an alarm clock that makes coffee', 'a chair that tells you to take a break', 'a notebook that turns pages into a PDF', 'a water bottle that reminds you to drink', 'noise-cancelling earmuffs for open offices'],
+  audiences: ['your manager', 'a busy student', 'a CEO with one minute', 'your grandparents', 'a group of teenagers'],
+  vocab: [
+    ['pitch', 'a short talk to persuade people'],
+    ['persuasive', 'able to make people agree or act'],
+    ['hook', 'an opening that catches attention'],
+    ['key message', 'the one idea people should remember'],
+    ['signposting', 'words that show where the talk is going'],
+    ['concise', 'short and clear, no extra words'],
+    ['credible', 'easy to believe and trust'],
+    ['objection', 'a reason someone says no'],
+    ['call to action', 'what you ask the audience to do'],
+    ['rehearse', 'practise a talk before you give it']
+  ],
+  // regexes for the vocabulary tracker
+  vrx: [/\bpitch(es|ed|ing)?\b/i, /\bpersua(sive|de|des|ded|ding|sion)\b/i, /\bhooks?\b/i, /\bkey messages?\b/i, /\bsignpost(s|ing|ed)?\b/i, /\bconcise(ly)?\b/i, /\bcredib(le|ility)\b/i, /\bobjections?\b/i, /\bcalls? to action\b/i, /\brehears(e|es|ed|ing|al|als)\b/i],
+  pitchA: '“Hi. So, um, we did a workflow thing. It’s about meetings. Meetings are long and there are lots of notes, and AI can do the notes. It’s really fast and really good and saves a lot of time, like, a lot. We used a prompt. There are some risks maybe, privacy and stuff. Also, we think everyone should use AI for everything. Yeah. That’s it. Questions?”',
+  parts: ['Hook', 'Problem', 'Solution', 'Evidence', 'Call to action'],
+  // cards in the shuffled order shown; ans = index into parts
+  cards: [
+    ['A', '“Moving on to our solution. Mina removes private details and pastes the notes into a ready-made AI prompt. AI drafts the summary; Mina checks names, dates and numbers before she sends it.”', 2],
+    ['B', '“Mina spends 60 hours a year typing up meeting notes. That’s a week and a half of work!”', 0],
+    ['C', '“To sum up: less typing, the same quality, and a person checks every summary. We’d like you to try it with two teams for one month. Thank you — we’re happy to take your questions.”', 4],
+    ['D', '“First, the problem. After every Monday meeting, Mina spends 75 minutes on the summary email. The slowest step is typing up the notes: 40 minutes.”', 1],
+    ['E', '“So, what does this mean in numbers? In our test, the work dropped from 75 minutes to 30. That’s 36 hours saved a year. The downside is a less personal tone, so Mina adds one personal line.”', 3]
+  ],
+  spoken: ['B', 'D', 'A', 'E', 'C'],
+  signs: [
+    ['“First, the problem.”', true], ['“Let’s look at the chart.”', false], ['“Moving on to…”', true], ['“So, what does this mean…?”', true],
+    ['“Now I’ll hand over to…”', false], ['“To sum up…”', true], ['“We’d like you to…”', true], ['“We’re happy to take your questions.”', true]
+  ],
+  bank: [
+    ['Start', ['Today we’d like to talk about…', 'Have you ever…?']],
+    ['Move on', ['Moving on to…', 'Let’s look at…', 'First, … / Next, …']],
+    ['Evidence', ['As you can see…', 'In our test, …', 'The numbers show…']],
+    ['Downside & risk', ['The downside is…', 'One risk is…, so a person checks…']],
+    ['Conclude', ['To sum up…', 'We’d like you to…', 'Thank you. Any questions?']]
+  ],
+  map: [
+    ['Hook', 45, 'A question or a surprising number'],
+    ['Problem', 60, 'Who has the problem, and what it costs'],
+    ['Solution', 90, 'How AI helps, and where a person checks'],
+    ['Evidence', 60, 'Your card’s numbers: before and after'],
+    ['Call to action', 45, 'The risk, the human check, and your ask']
+  ],
+  ideas: [
+    ['Study Planner', 'Students at a language school spend 3 hours a week planning what to study.', 'AI makes a weekly study plan from the exam date and free time. The student checks it.', '3 hours → 30 minutes a week. Saves 2.5 hours a week.', 'AI may use wrong exam dates. The student checks the school calendar.'],
+    ['Café FAQ Helper', 'A small café answers 40 customer messages a week (opening hours, allergies, bookings). Each one takes 2 minutes.', 'AI drafts answers from the café’s fact sheet. The owner checks them.', '80 → 20 minutes a week. Saves 1 hour a week.', 'Wrong allergy information. The owner checks every allergy answer.'],
+    ['New Staff Welcome Pack', 'A shop manager spends 4 hours writing a welcome pack for each new worker. There are 2 new workers a month.', 'AI drafts the pack from a ready-made prompt. The manager adds the shop rules.', '4 → 1.5 hours per pack. Saves 5 hours a month.', 'Private data. Never paste ID or bank details into AI.'],
+    ['Customer Email Helper', 'An online shop gets 25 complaint emails a day. Each reply takes 6 minutes.', 'AI drafts a polite reply. Staff check the facts and the tone.', '6 → 2 minutes per email. Saves 100 minutes a day.', 'AI may promise refunds the shop does not offer. Staff check the refund policy.'],
+    ['Club Event Planner', 'A student club spends 5 hours on emails, schedules and posters for each monthly event.', 'AI drafts the schedule and the invitation. The committee decides.', '5 → 2 hours per event. Saves 3 hours a month.', 'AI may invent venue details. The club confirms with the venue.'],
+    ['Weekly Report Writer', 'A sales team leader spends 90 minutes a week writing a report from a spreadsheet.', 'AI summarises the trends. The leader checks every number.', '90 → 35 minutes a week. Saves 55 minutes a week.', 'Wrong numbers. The leader checks them in the spreadsheet.']
+  ],
+  crit: ['Structure & signposting', 'Content & evidence', 'Slides', 'Delivery', 'Q&A'],
+  rates: [['Not yet', 0], ['Good', 1], ['Great', 2]],
+  ncards: 8
+};
+function ideaText(i) { const c = DATA.ideas[+i]; return c ? `${c[0]}. Problem: ${c[1]} AI idea: ${c[2]} Numbers: ${c[3]} Risk: ${c[4]}` : ''; }
+function outlinePrompt() {
+  const card = filled('idea') ? ideaText(S.idea) : '[CHOOSE YOUR IDEA CARD AT THE TOP OF THE PAGE]';
+  return `Role: You are a presentation coach for a team of B2 English learners.
+Context: We will give a 5-minute pitch about an AI idea. Our audience is our class and our teacher. Here is our idea card: ${card}
+Task: Suggest a slide outline for our pitch: hook, problem, solution, evidence, call to action.
+Format: 6 slides maximum. For each slide: a title (max 6 words), up to 3 short points, and one visual idea. The last slide is our AI-use statement.
+Constraints: Use only facts from our idea card. Do not invent numbers. Write "CHECK THIS" next to anything unclear.`;
+}
+
+/* ---------- state ---------- */
+let S = {};
+function load() { try { const r = localStorage.getItem(KEY); S = r ? JSON.parse(r) : {}; if (!S || typeof S !== 'object' || Array.isArray(S)) S = {}; } catch (e) { S = {}; } }
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); }
+function saveNow() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const filled = k => S[k] != null && String(S[k]).trim() !== '';
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- build dynamic parts ---------- */
+function build() {
+  // A2 matching (meanings shuffled in a fixed order)
+  const order = [3, 7, 0, 9, 5, 1, 8, 2, 6, 4];
+  const mb = $('#matchbox');
+  DATA.vocab.forEach(([w], i) => {
+    const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w; sp.id = 'mw' + i;
+    const sel = document.createElement('select'); sel.dataset.k = 'a2_m' + i; sel.dataset.label = w; sel.setAttribute('aria-labelledby', 'mw' + i);
+    sel.innerHTML = '<option value="">Choose the meaning…</option>' + order.map(j => `<option value="${j}">${esc(DATA.vocab[j][1])}</option>`).join('');
+    mb.append(sp, sel);
+  });
+  // A3
+  $('#pitchA').textContent = DATA.pitchA;
+  $('#pitchB').innerHTML = DATA.spoken.map(L => `<p>${esc(DATA.cards.find(c => c[0] === L)[1])}</p>`).join('');
+  $('#a3cards').innerHTML = DATA.cards.map(([L, t], i) => `<div class="pcard"><span class="L">${L}</span><span>${esc(t)}</span><select data-k="a3_${L}" data-label="Card ${L}" aria-label="Part for card ${L}"><option value="">Which part?</option>${DATA.parts.map((p, j) => `<option value="${j}">${p}</option>`).join('')}</select></div>`).join('');
+  $('#a3sign').innerHTML = DATA.signs.map(([t], i) => `<label id="sg${i}"><input type="checkbox" data-k="a3_s${i}" data-label="Heard: ${esc(t)}">${esc(t)}</label>`).join('');
+  // A4 bank
+  $('#bank').innerHTML = DATA.bank.map(([c, xs]) => `<div><h4>${esc(c)}</h4>${xs.map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('');
+  $('#phraselist').innerHTML = DATA.bank.flatMap(b => b[1]).concat(['Now I’ll hand over to…']).map(x => `<option value="${esc(x)}">`).join('');
+  // A5 map + part select
+  $('#maprows').innerHTML = DATA.map.map(([p, s, w], i) => `<tr><td><b>${esc(p)}</b></td><td>${fmt(s)}</td><td>${esc(w)}</td><td><input type="text" data-k="a5_who${i}" data-label="Speaker: ${esc(p)}" aria-label="Speaker for ${esc(p)}"></td></tr>`).join('');
+  $('#a5part').innerHTML += DATA.map.map(([p, s], i) => `<option value="${i}">${esc(p)} (${fmt(s)})</option>`).join('');
+  $('#ideacards').innerHTML = DATA.ideas.map(([n, pr, ai, num, risk], i) => `<div class="idea" id="idea${i}"><h3>${i + 1} ${esc(n)}</h3><p>${esc(pr)}</p><p><span class="k">AI IDEA</span><br>${esc(ai)}</p><p class="num">${esc(num)}</p><p><span class="k">RISK</span><br>${esc(risk)}</p><button class="btn line" type="button" data-idea="${i}">Choose this idea</button></div>`).join('');
+  // A6 cards
+  $('#cards').innerHTML = Array.from({ length: DATA.ncards }, (_, n) => `
+    <details class="pc" id="pc${n}"><summary><span>Pitch ${n + 1}</span><span class="pcname" id="pcn${n}"></span><span class="sc" id="pcs${n}">empty</span></summary>
+      <div class="in">
+        <label class="f">Team name<input type="text" data-k="a6_t${n}" data-label="Pitch ${n + 1}: team"></label>
+        <div class="rate">${DATA.crit.map((c, k) => `<span class="lab">${esc(c)}</span><div class="seg" role="group" aria-label="${esc(c)}" data-k="a6_r${n}_${k}" data-label="Pitch ${n + 1}: ${esc(c)}">${DATA.rates.map(([l, v]) => `<button type="button" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`).join('')}</div>
+        <label class="f">One star: something that worked<input type="text" data-k="a6_s${n}" data-label="Pitch ${n + 1}: star" placeholder="One thing that worked was…"></label>
+        <label class="f">One wish: one thing to improve<input type="text" data-k="a6_w${n}" data-label="Pitch ${n + 1}: wish" placeholder="Next time, try…"></label>
+        <label class="f">My question (optional)<input type="text" data-k="a6_q${n}" data-label="Pitch ${n + 1}: question"></label>
+      </div></details>`).join('');
+}
+function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+/* ---------- bind / restore ---------- */
+function bindAll() {
+  $$('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (el.classList.contains('seg')) {
+      $$('button', el).forEach(b => b.addEventListener('click', () => { S[k] = b.dataset.v; paintSeg(el); save(); update(); }));
+      return;
+    }
+    const ev = (el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'radio') ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      if (el.type === 'checkbox') S[k] = el.checked;
+      else if (el.type === 'radio') { if (el.checked) S[k] = el.value; }
+      else S[k] = el.value;
+      save(); update(el);
+    });
+  });
+}
+function paintSeg(el) { $$('button', el).forEach(b => b.setAttribute('aria-pressed', String(S[el.dataset.k] === b.dataset.v))); }
+function restore() {
+  $$('[data-k]').forEach(el => {
+    const k = el.dataset.k, v = S[k];
+    if (el.classList.contains('seg')) { paintSeg(el); return; }
+    if (v == null) return;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'radio') el.checked = (String(v) === el.value);
+    else el.value = v;
+  });
+  if (S.a1_prod) $('#prod').textContent = S.a1_prod;
+  if (S.a1_aud) $('#aud').textContent = S.a1_aud;
+  if (S.a2_checked) checkA2(true);
+  if (S.a3_checked) checkA3(true);
+  if (S.a3_schecked) checkSigns(true);
+}
+
+/* ---------- A1 ---------- */
+function spin() {
+  const pick = (arr, not) => { let x; do { x = arr[Math.floor(Math.random() * arr.length)]; } while (arr.length > 1 && x === not); return x; };
+  S.a1_prod = pick(DATA.products, S.a1_prod); S.a1_aud = pick(DATA.audiences, S.a1_aud);
+  $('#prod').textContent = S.a1_prod; $('#aud').textContent = S.a1_aud;
+  $('[data-k="a1_prod"]').value = S.a1_prod; $('[data-k="a1_aud"]').value = S.a1_aud;
+  save(); update();
+}
+
+/* ---------- A2 ---------- */
+function a2score() { return DATA.vocab.reduce((n, _, i) => n + (S['a2_m' + i] === String(i) ? 1 : 0), 0); }
+function checkA2(quiet) {
+  S.a2_checked = true;
+  DATA.vocab.forEach((_, i) => { const sel = $(`[data-k="a2_m${i}"]`); sel.classList.remove('ok', 'bad'); if (filled('a2_m' + i)) sel.classList.add(S['a2_m' + i] === String(i) ? 'ok' : 'bad'); });
+  const n = a2score(); $('#a2score').textContent = `${n}/10 correct` + (n === 10 ? ' — well done!' : ' — fix the red ones.');
+  if (!quiet) { save(); update(); }
+}
+function countWords(text) { const t = text || ''; return DATA.vrx.reduce((a, rx, i) => (rx.test(t) ? a.concat(DATA.vocab[i][0]) : a), []); }
+function chips(id, k) {
+  const found = countWords(S[k]); const el = $(id);
+  el.textContent = found.length ? `✓ ${found.length} word${found.length > 1 ? 's' : ''}: ${found.join(', ')}` : 'Week 9 words found: none yet';
+  el.classList.toggle('ok', found.length >= 2);
+}
+
+/* ---------- A3 ---------- */
+function a3ok() { return DATA.cards.every(([L, , a]) => S['a3_' + L] === String(a)); }
+function checkA3(quiet) {
+  S.a3_checked = true; let n = 0;
+  DATA.cards.forEach(([L, , a]) => { const sel = $(`[data-k="a3_${L}"]`); sel.classList.remove('ok', 'bad'); if (filled('a3_' + L)) { const ok = S['a3_' + L] === String(a); sel.classList.add(ok ? 'ok' : 'bad'); if (ok) n++; } });
+  const fb = $('#a3fb'); fb.className = 'fb show ' + (n === 5 ? 'ok' : 'bad');
+  fb.textContent = n === 5 ? '5/5. The spoken order was B → D → A → E → C: hook, problem, solution, evidence, call to action.' : `${n}/5 correct. Look at the red cards again. Tip: listen for the signpost at the start of each card.`;
+  if (!quiet) { save(); update(); }
+}
+function signsOk() { return DATA.signs.every(([, c], i) => !!S['a3_s' + i] === c); }
+function checkSigns(quiet) {
+  S.a3_schecked = true; let right = 0, wrong = 0;
+  DATA.signs.forEach(([, c], i) => { const lab = $('#sg' + i); lab.classList.remove('ok', 'bad'); const t = !!S['a3_s' + i]; if (t && c) { lab.classList.add('ok'); right++; } else if (t && !c) { lab.classList.add('bad'); wrong++; } });
+  const fb = $('#a3sfb'); const ok = signsOk(); fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
+  fb.textContent = ok ? 'All 6 found. Notice: Pitch B never says “Now I’ll hand over to…”. Your team pitch needs it!' : `${right} of 6 found${wrong ? `, ${wrong} not in Pitch B` : ''}. Read Pitch B again and try once more.`;
+  if (!quiet) { save(); update(); }
+}
+
+/* ---------- A4 ---------- */
+function draw() {
+  let i; do { i = Math.floor(Math.random() * DATA.bank.length); } while (DATA.bank.length > 1 && i === S.a4_last);
+  S.a4_last = i; save();
+  const [c, xs] = DATA.bank[i]; const d = $('#drawn');
+  d.innerHTML = `<h4>${esc(c)}</h4><p>${xs.map(esc).join(' · ')}</p><p style="color:#c1cddd;margin:6px 0 0">Say one sentence about your idea. Then: “Now I’ll hand over to…”</p>`;
+  d.classList.add('show');
+}
+
+/* ---------- A5 ---------- */
+function words(t) { return (t || '').trim().split(/\s+/).filter(Boolean).length; }
+function meter() {
+  const n = words(S.a5_script); const p = S.a5_part; const el = $('#meter');
+  const secs = Math.round(n / 130 * 60);
+  let html = `<span><b>${n}</b> words</span><span>≈ <b>${fmt(secs)}</b> speaking</span>`;
+  if (p !== undefined && p !== '') {
+    const target = DATA.map[+p][1]; const lo = target * 0.8, hi = target * 1.2;
+    const msg = secs > hi ? `<span class="lenbad">Too long for ${fmt(target)}: cut about ${Math.round((secs - target) / 60 * 130)} words.</span>` : secs < lo ? `<span class="lenbad">Short for ${fmt(target)}: add an example or a number.</span>` : `<span class="lenok">Good length for ${fmt(target)}.</span>`;
+    html += n ? msg : `<span>Target: ${fmt(target)} (about ${Math.round(target / 60 * 130)} words)</span>`;
+  }
+  el.innerHTML = html;
+  const part = (p !== undefined && p !== '') ? DATA.map[+p] : null;
+  $('#coachprompt').textContent = `You are a friendly pitch coach. This is my part of a team pitch${part ? ` (${part[0]})` : ''}. It must take about ${part ? fmt(part[1]) + ' minutes' : '[TIME]'}.\n\nMy part:\n${(S.a5_script || '').trim() || '[PASTE MY PART]'}\n\nGive me exactly 3 suggestions about structure, signposting and clear English. Do not rewrite my whole text. Tell me if it is too long or too short for the time.`;
+}
+function paintIdea() {
+  $$('.idea').forEach((c, i) => { const sel = String(i) === String(S.idea); c.classList.toggle('sel', sel); $('button', c).textContent = sel ? '✓ Our idea' : 'Choose this idea'; });
+  $('#ideaname').textContent = filled('idea') && DATA.ideas[+S.idea] ? `${+S.idea + 1} ${DATA.ideas[+S.idea][0]}` : 'Not chosen yet: see “Choose your idea card” below';
+  $('#outlineprompt').textContent = outlinePrompt();
+}
+function strip() {
+  const on = [0, 1, 2, 3, 4].map(i => filled('a5_who' + i));
+  $$('#strip span').forEach((s, i) => s.classList.toggle('on', on[i]));
+}
+
+/* ---------- A6 ---------- */
+function cardScore(n) { let t = 0, c = 0; DATA.crit.forEach((_, k) => { const v = S[`a6_r${n}_${k}`]; if (v != null && v !== '') { t += +v; c++; } }); return { t, c }; }
+function cardDone(n) { return filled('a6_t' + n) && cardScore(n).c === 5 && filled('a6_s' + n) && filled('a6_w' + n); }
+function paintCards() {
+  for (let n = 0; n < DATA.ncards; n++) {
+    const { t, c } = cardScore(n); const sc = $('#pcs' + n);
+    $('#pcn' + n).textContent = filled('a6_t' + n) ? '· ' + S['a6_t' + n] : '';
+    sc.textContent = cardDone(n) ? `✓ ${t}/10` : (c || filled('a6_t' + n) || filled('a6_s' + n) ? `${c}/5 rated` : 'empty');
+    sc.classList.toggle('ok', cardDone(n));
+  }
+}
+function doneCards() { let d = 0; for (let n = 0; n < DATA.ncards; n++) if (cardDone(n)) d++; return d; }
+
+/* ---------- A7 ---------- */
+function teams() { const t = []; for (let n = 0; n < DATA.ncards; n++) if (filled('a6_t' + n)) t.push(n); return t; }
+function renderCoins() {
+  const box = $('#coins'); const ts = teams();
+  const sig = ts.map(n => n + ':' + S['a6_t' + n]).join('|');
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    box.innerHTML = ts.length ? ts.map(n => `<div class="coin"><span>${esc(S['a6_t' + n])}</span><input type="number" min="0" max="100" step="5" inputmode="numeric" data-coin="${n}" aria-label="Coins for ${esc(S['a6_t' + n])}" value="${S['a7_c' + n] ?? ''}"></div>`).join('')
+      : '<p class="hint">Write the team names in your pitch cards (Activity 6) first. They appear here.</p>';
+    $$('[data-coin]', box).forEach(inp => inp.addEventListener('input', () => { S['a7_c' + inp.dataset.coin] = inp.value; save(); update(); }));
+  }
+  const tot = coinTotal(); const el = $('#cointotal');
+  el.textContent = ts.length ? `Total: ${tot} / 100` + (tot === 100 ? ' ✓' : tot > 100 ? ' — too many coins' : ` — ${100 - tot} left`) : '';
+  el.style.color = tot === 100 ? 'var(--ok)' : 'var(--ink)';
+}
+function coinTotal() { return teams().reduce((a, n) => a + (Math.max(0, parseInt(S['a7_c' + n], 10) || 0)), 0); }
+
+/* ---------- completion ---------- */
+const DONE = {
+  1: () => filled('a1_prod') && filled('a1_win') && filled('a1_why'),
+  2: () => a2score() === 10 && countWords(S.a2_sent).length >= 2,
+  3: () => a3ok() && signsOk() && filled('a3_talk'),
+  4: () => filled('a4_p1') && filled('a4_p2') && filled('a4_p3'),
+  5: () => filled('a5_outline') && words(S.a5_script) >= 20 && filled('a5_keep') && filled('a5_reject'),
+  6: () => doneCards() >= 2 && filled('a6_well') && filled('a6_change'),
+  7: () => teams().length > 0 && coinTotal() === 100 && filled('a7_why') && filled('a7_copy1') && filled('a7_copy2') && filled('a7_copy3'),
+  8: () => filled('a8_pick') && filled('e1') && countWords(S.e2).length >= 2 && filled('e3') && filled('e3c')
+};
+function started(n) { const sec = $('#a' + n); return $$('[data-k]', sec).some(el => { const v = S[el.dataset.k]; return v != null && v !== '' && v !== false; }); }
+function update() {
+  chips('#a2chips', 'a2_sent'); chips('#e2chips', 'e2'); paintIdea(); meter(); strip(); paintCards(); renderCoins();
+  let d = 0;
+  for (let n = 1; n <= 8; n++) {
+    const ok = DONE[n](); if (ok) d++;
+    const b = $('#b' + n); b.textContent = ok ? '✓ Done' : (started(n) ? 'In progress' : 'Not started'); b.className = 'badge' + (ok ? ' ok' : '');
+    const a = $(`#nav a[href="#a${n}"]`); a.classList.toggle('done', ok);
+  }
+  const hwn = [1, 2, 3, 4, 5, 6].filter(i => filled('hw' + i)).length;
+  const bh = $('#bhw'); bh.textContent = hwn === 6 ? '✓ Ready to submit' : hwn ? `${hwn}/6 answered` : 'Not started'; bh.className = 'badge' + (hwn === 6 ? ' ok' : '');
+  $('#progtext').textContent = `${d} of 8 done`; $('#progfill').style.width = (d / 8 * 100) + '%';
+  // vocab tracker across all text answers
+  const all = Object.keys(S).filter(k => typeof S[k] === 'string' && !/^a1_(prod|aud)$/.test(k)).map(k => S[k]).join(' \n ');
+  $('#vocabchip').textContent = `Words used: ${countWords(all).length}/10`;
+}
+
+/* ---------- export ---------- */
+function valueOf(k) {
+  let v = S[k]; if (v == null || v === '' || v === false) return null;
+  if (v === true) return 'yes';
+  if (/^a2_m\d$/.test(k)) return DATA.vocab[+v] ? DATA.vocab[+v][1] : v;
+  if (/^a3_[A-E]$/.test(k)) return DATA.parts[+v] || v;
+  if (/^a6_r\d_\d$/.test(k)) { const r = DATA.rates.find(x => String(x[1]) === String(v)); return r ? `${r[0]} (${r[1]})` : v; }
+  if (k === 'a5_part') return DATA.map[+v] ? DATA.map[+v][0] : v;
+  if (k === 'a8_pick') return 'Idea ' + v;
+  return String(v).trim();
+}
+function exportText() {
+  const L = ['AI Sprint · Week 9 · AI for Presentations & Persuasion', `Name: ${S.name || '(no name)'}   Team: ${S.team || '(no team)'}`, `Idea card: ${filled('idea') && DATA.ideas[+S.idea] ? (+S.idea + 1) + ' ' + DATA.ideas[+S.idea][0] : '-'}`, `Saved: ${new Date().toLocaleString()}`, `Progress: ${$('#progtext').textContent} · ${$('#vocabchip').textContent}`, ''];
+  $$('section.act').forEach(sec => {
+    L.push('=== ' + sec.dataset.label + ' ===');
+    const seen = new Set();
+    $$('[data-k]', sec).forEach(el => { const k = el.dataset.k; if (seen.has(k)) return; seen.add(k); const v = valueOf(k); if (v == null) return; L.push(`${el.dataset.label || k}: ${v}`); });
+    if (sec.id === 'a2') L.push('Matching score: ' + a2score() + '/10');
+    if (sec.id === 'a3') L.push(`Parts correct: ${a3ok() ? 'yes' : 'not yet'} · Signposts correct: ${signsOk() ? 'yes' : 'not yet'}`);
+    if (sec.id === 'a5' && S.a5_script) L.push(`Script length: ${words(S.a5_script)} words ≈ ${fmt(Math.round(words(S.a5_script) / 130 * 60))}`);
+    if (sec.id === 'a6') for (let n = 0; n < DATA.ncards; n++) if (filled('a6_t' + n)) L.push(`Pitch ${n + 1} (${S['a6_t' + n]}) peer score: ${cardScore(n).t}/10`);
+    if (sec.id === 'a7') teams().forEach(n => L.push(`Coins for ${S['a6_t' + n]}: ${parseInt(S['a7_c' + n], 10) || 0}`)), L.push(`Coins total: ${coinTotal()}/100`);
+    L.push('');
+  });
+  L.push('All companies, people, pitches and products in this workspace are fictional.');
+  return L.join('\n');
+}
+function proposalText() {
+  const q = ['My real task, and how often I do it', 'Who it is for, and why it matters', 'My final product', 'Three prompt ideas I will try first', 'How I will verify the AI output', 'One privacy, bias or copyright risk, and my plan'];
+  return ['AI Sprint · Final Project Proposal (due Week 10)', `Name: ${S.name || '(no name)'}`, `Saved: ${new Date().toLocaleString()}`, '', ...q.map((t, i) => `${i + 1}. ${t}\n${(S['hw' + (i + 1)] || '').trim() || '(not answered yet)'}\n`)].join('\n');
+}
+function download(name, text) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
+  catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast(msg); } catch (e2) { toast('Copy failed: select the text and copy it'); } t.remove(); }
+}
+const slug = s => (s || 'student').trim().replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '') || 'student';
+
+/* ---------- timers ---------- */
+function initTimers() {
+  $$('.timer').forEach(t => {
+    const total = +t.dataset.sec; let left = total, id = null; const tt = $('.tt', t); const [go, rs] = $$('button', t);
+    const paint = () => { tt.textContent = fmt(left); t.classList.toggle('end', left === 0); };
+    go.addEventListener('click', () => {
+      if (id) { clearInterval(id); id = null; go.textContent = 'Start'; return; }
+      if (left === 0) left = total;
+      go.textContent = 'Pause';
+      id = setInterval(() => { left = Math.max(0, left - 1); paint(); if (left === 0) { clearInterval(id); id = null; go.textContent = 'Start'; toast('Time!'); } }, 1000);
+    });
+    rs.addEventListener('click', () => { clearInterval(id); id = null; left = total; go.textContent = 'Start'; paint(); });
+    paint();
+  });
+}
+
+/* ---------- init ---------- */
+function init() {
+  load(); build(); bindAll(); restore(); initTimers();
+  $('#spinbtn').addEventListener('click', spin);
+  $$('[data-idea]').forEach(b => b.addEventListener('click', () => { S.idea = b.dataset.idea; save(); update(); toast('Idea chosen'); }));
+  $('#a2check').addEventListener('click', () => checkA2());
+  $('#a3check').addEventListener('click', () => checkA3());
+  $('#a3scheck').addEventListener('click', () => checkSigns());
+  $('#drawbtn').addEventListener('click', draw);
+  $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy($('#' + b.dataset.copy).textContent, 'Prompt copied')));
+  $('#exp').addEventListener('click', () => { saveNow(); download(`AI-Sprint-Week9-${slug(S.name)}.txt`, exportText()); toast('Exported'); });
+  $('#cpy').addEventListener('click', () => copy(exportText(), 'Answers copied'));
+  $('#expprop').addEventListener('click', () => { saveNow(); download(`Final-Project-Proposal-${slug(S.name)}.txt`, proposalText()); toast('Proposal exported'); });
+  $('#cpyprop').addEventListener('click', () => copy(proposalText(), 'Proposal copied'));
+  $('#rst').addEventListener('click', () => {
+    if (!confirm('Clear all your Week 9 answers on this device? Export first if you need them.')) return;
+    clearTimeout(saveT); S = {}; try { localStorage.removeItem(KEY); } catch (e) {} location.reload();
+  });
+  update();
+}
+init();
+</script>
+</body>
+</html>
